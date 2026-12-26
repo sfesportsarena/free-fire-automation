@@ -1,0 +1,40 @@
+name: Sync Google Apps Script
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install clasp
+        run: npm install --global @google/clasp
+
+      - name: Restore clasp credentials
+        env:
+          CLASP_CREDENTIALS_BASE64: ${{ secrets.CLASP_CREDENTIALS_BASE64 }}
+        run: |
+          if [ -z "$CLASP_CREDENTIALS_BASE64" ]; then
+            echo "Missing CLASP_CREDENTIALS_BASE64 repository secret."
+            exit 1
+          fi
+          printf '%s' "$CLASP_CREDENTIALS_BASE64" | base64 --decode > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          unset CLASP_CREDENTIALS_BASE64
+
+      - name: Push project to Google Apps Script
+        run: clasp push --force
