@@ -1,0 +1,1 @@
+Trigger initial Google Apps Script synchronization via GitHub Actions.
